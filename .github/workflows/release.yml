@@ -76,6 +76,9 @@ jobs:
           done
 
   release-please:
+    # Forks do not have the upstream RELEASE_APP_ID / RELEASE_APP_PRIVATE_KEY.
+    # Never attempt to mint the upstream release token from a fork.
+    if: github.repository == 'OpenHands/OpenHands'
     needs: await-required-checks
     permissions:
       contents: write
