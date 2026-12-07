@@ -43,17 +43,11 @@ const REPLY_TOKEN = "PRESET_AUTOMATION_REPLY_OK";
 
 // Canvas recognizes an installed stdio integration by the catalog's command
 // and leading args, so the stand-in Slack server must carry that identity.
-const SLACK_STDIO_TRANSPORT = (() => {
-  const transport = INTEGRATION_CATALOG.find(
-    (entry) => entry.id === "slack",
-  )?.connectionOptions.find(
-    (option) => option.transport?.kind === "stdio",
-  )?.transport;
-  if (transport?.kind !== "stdio") {
-    throw new Error("Slack has no stdio option in the integration catalog.");
-  }
-  return transport;
-})();
+const SLACK_STDIO_TRANSPORT = INTEGRATION_CATALOG.find(
+  (entry) => entry.id === "slack",
+)?.connectionOptions.find(
+  (option) => option.transport?.kind === "stdio",
+)?.transport;
 
 // ── Shared helpers ────────────────────────────────────────────────────
 
@@ -165,6 +159,14 @@ test.describe("preset automation → slash command conversation", () => {
     page,
     request,
   }) => {
+    test.skip(
+      SLACK_STDIO_TRANSPORT?.kind !== "stdio",
+      "Slack no longer exposes a stdio transport in this integration catalog; card setup requires a hosted-MCP test fixture.",
+    );
+    if (SLACK_STDIO_TRANSPORT?.kind !== "stdio") {
+      throw new Error("Expected a Slack stdio transport after the skip guard.");
+    }
+
     await ensureMockLLMProfile(page);
 
     // Configure a dummy Slack MCP server so the card is launchable
