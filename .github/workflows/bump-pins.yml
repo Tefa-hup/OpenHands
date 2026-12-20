@@ -37,6 +37,11 @@ permissions: {}
 
 jobs:
   bump-pins:
+    # This reusable workflow requires the upstream OpenHands release GitHub App
+    # secrets (RELEASE_APP_ID / RELEASE_APP_PRIVATE_KEY). Forks must not invoke
+    # the upstream release automation; otherwise hourly scheduled runs fail
+    # when those upstream-only credentials are intentionally absent.
+    if: github.repository == 'OpenHands/OpenHands'
     # secrets: inherit forwards the org secrets RELEASE_APP_ID /
     # RELEASE_APP_PRIVATE_KEY that the reusable workflow needs.
     secrets: inherit
